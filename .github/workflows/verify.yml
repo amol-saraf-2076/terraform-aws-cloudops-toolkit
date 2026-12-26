@@ -1,0 +1,25 @@
+name: Verify CloudOps
+on: [push, pull_request, workflow_dispatch]
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: hashicorp/setup-terraform@v3
+        with:
+          terraform_version: 1.10.5
+      - run: python3 -m unittest -v
+      - run: terraform fmt -check && terraform init -backend=false && terraform validate && terraform test
+      - run: docker run --rm -v "$PWD:/work:ro" ghcr.io/yannh/kubeconform:v0.6.7 -strict -summary -kubernetes-version 1.31.0 /work/kubernetes.yaml
+      - run: docker build -t cloudops-toolkit:ci .
+      - run: |
+          docker run -d --read-only -p 127.0.0.1:8080:8080 cloudops-toolkit:ci
+          curl --retry 5 --retry-connrefused -fsS http://127.0.0.1:8080/ready
+      - uses: aquasecurity/trivy-action@0.33.1
+        with:
+          image-ref: cloudops-toolkit:ci
+          severity: CRITICAL
+          ignore-unfixed: true
+          exit-code: '1'
