@@ -17,9 +17,7 @@ jobs:
       - run: |
           docker run -d --read-only -p 127.0.0.1:8080:8080 cloudops-toolkit:ci
           curl --retry 5 --retry-connrefused -fsS http://127.0.0.1:8080/ready
-      - uses: aquasecurity/trivy-action@0.33.1
-        with:
-          image-ref: cloudops-toolkit:ci
-          severity: CRITICAL
-          ignore-unfixed: true
-          exit-code: '1'
+      - name: Scan the built image for fixable critical vulnerabilities
+        run: |
+          docker save cloudops-toolkit:ci -o "$RUNNER_TEMP/image.tar"
+          docker run --rm -v "$RUNNER_TEMP/image.tar:/image.tar:ro" aquasec/trivy:latest image --input /image.tar --scanners vuln --severity CRITICAL --ignore-unfixed --exit-code 1
