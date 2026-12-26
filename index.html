@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>CloudOps · Weekly review</title>
+<style>
+*{box-sizing:border-box}body{background:#f5f6f3;color:#142d32;font:16px/1.5 system-ui;margin:auto;max-width:1080px;padding:4vw}header,section,nav{display:flex;justify-content:space-between;align-items:center;gap:18px}header{padding-bottom:20px;border-bottom:1px solid #bccbc9}b{font-size:19px}small,label{font:600 12px monospace;letter-spacing:1px;text-transform:uppercase}h1{font-size:clamp(32px,5vw,57px);letter-spacing:-.05em;line-height:1.08;margin:40px 0 12px}p{color:#536969}section{align-items:stretch;margin:30px 0}article{background:white;border:1px solid #dbe4df;padding:26px;border-radius:15px;flex:1}article:first-child{flex:1.45}h2{font-size:32px;letter-spacing:-1px;margin:12px 0}article+article{background:#12383d;color:white}article+article p{color:#c1dbd9}li{margin:12px 0}ol{padding-left:20px}a{color:#0b645d;font-weight:600}nav{flex-wrap:wrap;justify-content:start}#bars div{display:grid;grid-template-columns:108px 1fr 75px;gap:10px;align-items:center;margin:20px 0;font-size:14px}i{background:#eb8b52;height:12px;border-radius:3px}em{font:14px monospace;text-align:right}#state{color:#ffd28c}label{color:#10766a}article+article label{color:#96dcca}@media(max-width:750px){section{display:block}article{margin-bottom:18px;padding:18px}header{flex-wrap:wrap}}
+</style>
+<header><b>CloudOps / Weekly review</b><small>Synthetic data · USD</small></header>
+<main><h1>Where did spend change?</h1><p>Two seven-day windows, compared by service. Orange shows increases and teal shows decreases.</p>
+<section><article><label>Weekly spend</label><h2 id="total">Loading…</h2><div id="bars"></div><p id="tip"></p></article>
+<article><label>Incident triage · Rule based</label><h2 id="state"></h2><p id="metrics"></p><ol id="checks"></ol></article></section>
+<nav><a href="https://github.com/amol-saraf-2076/terraform-aws-cloudops-toolkit">Source on GitHub ↗</a><a href="https://gitlab.com/amol-saraf-2076/terraform-aws-cloudops-toolkit/-/pipelines">GitLab pipelines ↗</a><a href="https://registry.terraform.io/modules/amol-saraf-2076/private-network/aws/latest">AWS network module ↗</a></nav></main>
+<script>
+const el=id=>document.getElementById(id), money=n=>new Intl.NumberFormat('en-US',{style:'currency',currency:'USD'}).format(n);
+fetch('/report').then(r=>r.json()).then(({costs,incident:x})=>{
+const sum=k=>costs.reduce((a,b)=>a+Number(b[k]),0),max=Math.max(1,...costs.map(c=>Math.abs(c.delta)));
+el('total').textContent=money(sum('previous'))+' → '+money(sum('current'));
+for(const row of costs){const d=document.createElement('div'),i=document.createElement('i'),v=document.createElement('em'),n=Number(row.delta);
+d.textContent=row.service;i.style.width=100*Math.abs(n)/max+'%';if(n<0)i.style.background='#0d8177';v.textContent=(n>0?'+':'')+money(n);d.append(i,v);el('bars').append(d)}
+el('tip').textContent='Review EC2 running hours and instance sizes before changing capacity. Check whether new NAT traffic was expected.';
+el('state').textContent=x.state.toUpperCase();el('metrics').textContent=x.errors+' errors / '+x.requests+' requests · '+x.error_pct+'% errors · '+x.p95_ms+' ms p95';
+for(const c of x.checks){const l=document.createElement('li');l.textContent=c;el('checks').append(l)}
+}).catch(()=>el('total').textContent='Report unavailable')
+</script></html>

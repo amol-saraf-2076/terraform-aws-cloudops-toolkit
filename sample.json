@@ -1,0 +1,7 @@
+{
+  "weeks": [
+    {"EC2": "118.40", "RDS": "92.00", "S3": "28.80"},
+    {"EC2": "176.20", "RDS": "86.00", "S3": "31.20", "NAT Gateway": "16.50"}
+  ],
+  "incident": {"requests": 2500, "errors": 120, "p95_ms": 960, "recent_deploy": true}
+}
