@@ -15,13 +15,6 @@ terraform:
     - terraform init -backend=false
     - terraform validate
     - terraform test
-manifests:
-  stage: verify
-  image:
-    name: ghcr.io/yannh/kubeconform:v0.6.7
-    entrypoint: [""]
-  script:
-    - /kubeconform -strict -summary -kubernetes-version 1.31.0 kubernetes.yaml
 container:
   stage: build
   image: docker:28-cli
@@ -29,6 +22,7 @@ container:
   variables:
     DOCKER_TLS_CERTDIR: "/certs"
   script:
+    - docker run --rm -i ghcr.io/yannh/kubeconform:v0.6.7 -strict -summary -kubernetes-version 1.31.0 < kubernetes.yaml
     - docker build -t cloudops-toolkit:ci .
     - docker run -d --name demo --read-only cloudops-toolkit:ci
     - sleep 3
