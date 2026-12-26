@@ -16,7 +16,7 @@ jobs:
       - run: docker build -t cloudops-toolkit:ci .
       - run: |
           docker run -d --read-only -p 127.0.0.1:8080:8080 cloudops-toolkit:ci
-          curl --retry 5 --retry-connrefused -fsS http://127.0.0.1:8080/ready
+          curl --retry 6 --retry-delay 2 --retry-all-errors -fsS http://127.0.0.1:8080/ready
       - name: Scan the built image for fixable critical vulnerabilities
         run: |
           docker save cloudops-toolkit:ci -o "$RUNNER_TEMP/image.tar"
