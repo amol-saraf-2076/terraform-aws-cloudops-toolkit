@@ -46,10 +46,12 @@ dockerhub:
   variables:
     DOCKER_TLS_CERTDIR: "/certs"
   rules:
-    - if: '$CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH && $DOCKERHUB_TOKEN && $DOCKERHUB_USER'
+    - if: '$CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH && $DOCKERHUB_TOKEN'
       when: manual
   script:
-    - echo "$DOCKERHUB_TOKEN" | docker login -u "$DOCKERHUB_USER" --password-stdin
+    - echo "$DOCKERHUB_TOKEN" | docker login -u "amolsaraf2076" --password-stdin
     - docker load -i image.tar
-    - docker tag cloudops-toolkit:ci "$DOCKERHUB_USER/cloudops-toolkit:$CI_COMMIT_SHORT_SHA"
-    - docker push "$DOCKERHUB_USER/cloudops-toolkit:$CI_COMMIT_SHORT_SHA"
+    - docker tag cloudops-toolkit:ci "amolsaraf2076/cloudops-toolkit:$CI_COMMIT_SHORT_SHA"
+    - docker push "amolsaraf2076/cloudops-toolkit:$CI_COMMIT_SHORT_SHA"
+    - docker tag cloudops-toolkit:ci amolsaraf2076/cloudops-toolkit:1.0.0
+    - docker push amolsaraf2076/cloudops-toolkit:1.0.0

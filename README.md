@@ -74,4 +74,4 @@ For a failed update, inspect events and logs. If a healthy prior revision exists
 
 ## DevSecOps pipeline
 
-GitHub Actions and GitLab CI run Python tests, mock Terraform plans, Kubernetes schema checks, a read-only container smoke test and a Trivy vulnerability gate. GitLab also checks infrastructure configuration. The optional manual GitLab publish job requires protected, masked DOCKERHUB_TOKEN and protected DOCKERHUB_USER variables on the default branch. It pushes the scanned image tagged with the short commit SHA. The pipelines never apply infrastructure.
+GitHub Actions and GitLab CI run Python tests, mock Terraform plans, Kubernetes schema checks, a read-only container smoke test and a Trivy vulnerability gate. GitLab also checks infrastructure configuration. The optional manual GitLab publish job requires protected, masked DOCKERHUB_TOKEN as a project variable on the default branch. It pushes the scanned image tagged with the short commit SHA and version 1.0.0. Change the version before a subsequent release. The pipelines never apply infrastructure.
