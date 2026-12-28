@@ -11,7 +11,6 @@ terraform {
 variable "name" {
   type        = string
   description = "Unique monthly budget name in the target account."
-  default     = "cloudops-monthly"
   nullable    = false
   validation {
     condition     = can(regex("^[A-Za-z0-9_-]{1,80}$", var.name))
@@ -35,8 +34,13 @@ variable "alert_emails" {
   nullable    = false
   sensitive   = true
   validation {
-    condition     = length(var.alert_emails) >= 1 && length(var.alert_emails) <= 10 && alltrue([for e in var.alert_emails : can(regex("^[^@ ]+@[^@ ]+[.][^@ ]+$", e))])
-    error_message = "Provide one to ten valid notification addresses."
+    condition = length(var.alert_emails) >= 1 && length(var.alert_emails) <= 10 && alltrue([
+      for e in var.alert_emails :
+      length(e) <= 254 &&
+      !can(regex("[.][.]", e)) &&
+      can(regex("^[^@[:space:]]+@[^@[:space:].]+([.][^@[:space:].]+)+$", e))
+    ])
+    error_message = "Provide one to ten valid notification addresses of at most 254 characters."
   }
 }
 

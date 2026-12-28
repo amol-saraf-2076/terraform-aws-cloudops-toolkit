@@ -41,18 +41,22 @@ Terraform 1.7+ and hashicorp/aws 5.50 through 6.x. Configure the AWS provider in
 
 ```hcl
 module "cloudops" {
-  source       = "git::https://github.com/amol-saraf-2076/terraform-aws-cloudops-toolkit.git?ref=main"
+  source       = "git::https://github.com/amol-saraf-2076/terraform-aws-cloudops-toolkit.git?ref=v1.0.0"
   name         = "sandbox-monthly"
   monthly_usd  = 100
   alert_emails = ["ops@example.org"]
 }
 ```
 
-Replace the example address and pin a reviewed commit before deployment. Use a sandbox account and inspect terraform plan before applying. Protect Terraform state because it contains recipient addresses.
+The repository has a public `v1.0.0` release and is compatible with Terraform module conventions, but it is not currently published in the Terraform Registry. The verified public Registry API endpoint for `amol-saraf-2076/terraform-aws-cloudops-toolkit/aws` returns no module, so use the pinned Git release above until publication is completed. Replace the example address before deployment. Use a sandbox account and inspect `terraform plan` before applying. Protect Terraform state because it contains recipient addresses.
+
+### Backward compatibility
+
+Existing configurations that set `name` are compatible. `name` is now required to prevent independent module instances from sharing the default AWS budget name. Configurations that relied on `cloudops-monthly` must add `name = "cloudops-monthly"` or another account-unique name; it remains the v1.0.0 behavior but is no longer implicit. Pin `ref=v1.0.0` if a caller must preserve the old interface exactly.
 
 | Input | Type | Default |
 | --- | --- | --- |
-| name | string | cloudops-monthly |
+| name | string | required, 1–80 letters, numbers, underscores or hyphens |
 | monthly_usd | number | required, positive USD in whole cents |
 | alert_emails | set(string) | required, 1–10 recipients |
 
