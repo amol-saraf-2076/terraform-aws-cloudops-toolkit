@@ -69,9 +69,20 @@ run "reject_invalid_name" {
 run "reject_name_over_eighty_characters" {
   command = plan
   variables {
-    name = "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+    name = "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
   }
   expect_failures = [var.name]
+}
+
+run "accept_name_eighty_characters" {
+  command = plan
+  variables {
+    name = "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+  }
+  assert {
+    condition     = length(output.budget_name) == 80
+    error_message = "Expected an eighty-character name to be accepted."
+  }
 }
 
 run "require_recipient" {
